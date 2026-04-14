@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Interaktives Wartungsprotokoll</title>
+    <!-- Tailwind CSS für modernes, responsives Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome für Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Spezifische Styles für den PDF-Druck */
+        @media print {
+            body { background-color: white; padding: 0; margin: 0; }
+            .no-print { display: none !important; }
+            .print-break-inside-avoid { break-inside: avoid; }
+            .shadow-xl, .shadow-md, .shadow-sm { box-shadow: none !important; border: 1px solid #e5e7eb; }
+            input, textarea, select { border: none !important; background: transparent !important; resize: none; padding: 0 !important; }
+            .print-hide-border { border: none !important; }
+            /* Bei Checkboxen/Radios im Druck nur die gewählten anzeigen oder visuell hervorheben */
+            input[type="radio"]:not(:checked) + span { opacity: 0.3; }
+        }
+        
+        /* Custom Radio Button Styling */
+        .status-radio:checked + span.bg-green-100 { background-color: #22c55e; color: white; border-color: #22c55e; }
+        .status-radio:checked + span.bg-red-100 { background-color: #ef4444; color: white; border-color: #ef4444; }
+        .status-radio:checked + span.bg-gray-100 { background-color: #6b7280; color: white; border-color: #6b7280; }
+        
+        /* Verhindert iOS Auto-Zoom bei Inputs */
+        input[type="text"], input[type="number"], input[type="date"], select, textarea {
+            font-size: 16px !important; 
+        }
+        @media (min-width: 768px) {
+            input[type="text"], input[type="number"], input[type="date"], select, textarea {
+                font-size: 14px !important; /* text-sm auf Desktop */
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans p-0 sm:p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto bg-white sm:rounded-xl shadow-xl overflow-hidden print:shadow-none print:border-0">
+        
+        <!-- Header -->
+        <div class="bg-slate-900 text-white p-4 sm:p-6 md:p-8 flex justify-between items-center print:bg-white print:text-black print:border-b-2 print:border-gray-800 print:p-0 print:pb-4 print:mb-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2"><i class="fa-solid fa-clipboard-check text-orange-500 mr-2 sm:mr-3 print:text-black"></i>Wartungsprotokoll</h1>
+                <p class="text-gray-400 text-sm sm:text-base print:text-gray-600">Sondermaschinen & Automatisierung</p>
+            </div>
+            <div class="text-right">
+                <!-- Firmenlogo integriert -->
+                <img src="AX_Logo_RGB_gold_white.png" alt="AX Automation" class="h-10 sm:h-14 object-contain print:h-12 print:brightness-0" onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Gears_icon.svg/512px-Gears_icon.svg.png'; this.classList.add('invert', 'opacity-50')">
+            </div>
+        </div>
+
+        <!-- Meta Daten (Kunde, Maschine) -->
+        <div class="p-4 sm:p-6 md:p-8 border-b border-gray-100 bg-slate-50 print:bg-white print:p-0 print:mb-6">
+            <h2 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fa-solid fa-info-circle mr-2 text-orange-500 print:text-black"></i>Allgemeine Daten</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Kunde / Firma</label>
+                    <input type="text" class="w-full p-2.5 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Muster GmbH">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Datum</label>
+                    <input type="date" class="w-full p-2.5 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none bg-white" id="currentDate">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Maschinenbezeichnung / SN</label>
+                    <input type="text" class="w-full p-2.5 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Anlage Typ X - SN12345">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Servicetechniker</label>
+                    <input type="text" class="w-full p-2.5 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Max Mustermann">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Service-Level</label>
+                    <select class="w-full p-2.5 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                        <option>Level 1: Basic</option>
+                        <option>Level 2: Advanced</option>
+                        <option>Level 3: Premium</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Betriebsstunden</label>
+                    <input type="number" class="w-full p-2.5 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none" placeholder="z.B. 12500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Modul Auswahl (Nur auf Bildschirm) -->
+        <div class="p-4 sm:p-6 md:p-8 border-b border-gray-100 no-print">
+            <h2 class="text-lg font-semibold text-gray-700 mb-2 border-b pb-2"><i class="fa-solid fa-puzzle-piece mr-2 text-orange-500"></i>Zusatzmodule aktivieren</h2>
+            <p class="text-sm text-gray-500 mb-4">Wählen Sie die spezifischen Baugruppen der Anlage aus.</p>
+            <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                <label class="cursor-pointer border-2 border-gray-200 rounded-lg p-3 sm:p-4 flex items-center hover:bg-gray-50 transition-colors module-label w-full sm:w-auto flex-1" for="mod-robotik">
+                    <input type="checkbox" id="mod-robotik" class="hidden module-checkbox" onchange="toggleModule('robotik')">
+                    <div class="w-6 h-6 border-2 border-gray-300 rounded flex items-center justify-center mr-3 bg-white check-indicator flex-shrink-0">
+                        <i class="fa-solid fa-check text-orange-500 hidden"></i>
+                    </div>
+                    <i class="fa-solid fa-robot text-xl sm:text-2xl text-gray-600 mr-3"></i>
+                    <span class="font-medium text-sm sm:text-base">Robotik</span>
+                </label>
+
+                <label class="cursor-pointer border-2 border-gray-200 rounded-lg p-3 sm:p-4 flex items-center hover:bg-gray-50 transition-colors module-label w-full sm:w-auto flex-1" for="mod-vision">
+                    <input type="checkbox" id="mod-vision" class="hidden module-checkbox" onchange="toggleModule('vision')">
+                    <div class="w-6 h-6 border-2 border-gray-300 rounded flex items-center justify-center mr-3 bg-white check-indicator flex-shrink-0">
+                        <i class="fa-solid fa-check text-orange-500 hidden"></i>
+                    </div>
+                    <i class="fa-solid fa-camera text-xl sm:text-2xl text-gray-600 mr-3"></i>
+                    <span class="font-medium text-sm sm:text-base">Vision-Systeme</span>
+                </label>
+
+                <label class="cursor-pointer border-2 border-gray-200 rounded-lg p-3 sm:p-4 flex items-center hover:bg-gray-50 transition-colors module-label w-full sm:w-auto flex-1" for="mod-foerder">
+                    <input type="checkbox" id="mod-foerder" class="hidden module-checkbox" onchange="toggleModule('foerder')">
+                    <div class="w-6 h-6 border-2 border-gray-300 rounded flex items-center justify-center mr-3 bg-white check-indicator flex-shrink-0">
+                        <i class="fa-solid fa-check text-orange-500 hidden"></i>
+                    </div>
+                    <i class="fa-solid fa-conveyor-belt text-xl sm:text-2xl text-gray-600 mr-3"></i>
+                    <span class="font-medium text-sm sm:text-base">Fördertechnik</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Dynamische Checklisten Container -->
+        <div class="p-4 sm:p-6 md:p-8 print:p-0" id="checklist-container">
+            <!-- Wird per JavaScript befüllt -->
+        </div>
+
+        <!-- Arbeitszeiten & Aufwand (Responsive Umbau) -->
+        <div class="p-4 sm:p-6 md:p-8 border-t border-gray-200 print-break-inside-avoid print:p-0 print:mt-6">
+            <h2 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2 flex justify-between items-center">
+                <span><i class="fa-solid fa-clock mr-2 text-orange-500 print:text-black"></i>Arbeitszeiten & Aufwand</span>
+                <button type="button" onclick="addTimeBlock()" class="no-print text-sm bg-orange-100 text-orange-800 px-3 py-2 rounded-lg hover:bg-orange-200 transition flex items-center font-medium shadow-sm active:scale-95">
+                    <i class="fa-solid fa-plus mr-1 sm:mr-2"></i> <span class="hidden sm:inline">Block hinzufügen</span><span class="sm:hidden">Neu</span>
+                </button>
+            </h2>
+            
+            <!-- Listen-Header (nur Desktop sichtbar) -->
+            <div class="hidden md:grid grid-cols-12 gap-3 mb-2 px-2 text-sm font-medium text-gray-600 print:grid">
+                <div class="col-span-2">Datum</div>
+                <div class="col-span-3">Art der Zeit</div>
+                <div class="col-span-2">Dauer (Std.)</div>
+                <div class="col-span-4">Tätigkeit / Beschreibung</div>
+                <div class="col-span-1 text-center no-print">Aktion</div>
+            </div>
+
+            <!-- Dynamischer Container für die Zeitblöcke -->
+            <div id="time-blocks-body" class="space-y-4 md:space-y-0 print:space-y-0">
+                <!-- Zeitblöcke werden hier eingefügt -->
+            </div>
+
+            <!-- Spesen und Kilometer -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-gray-200 pt-6 mt-6 print:mt-4 print:pt-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Gefahrene Kilometer (Gesamt)</label>
+                    <input type="number" class="w-full p-3 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none print:border-b print:rounded-none" placeholder="z.B. 120">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Zusätzliche Aufwände (Spesen etc.)</label>
+                    <input type="text" class="w-full p-3 sm:p-2 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none print:border-b print:rounded-none" placeholder="Details zu weiteren Aufwänden eintragen...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Abschluss & Unterschrift -->
+        <div class="p-4 sm:p-6 md:p-8 bg-slate-50 print:bg-white border-t border-gray-200 print-break-inside-avoid print:p-0 print:mt-6">
+            <h2 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fa-solid fa-pen-signature mr-2 text-orange-500 print:text-black"></i>Abschlussbemerkungen & Freigabe</h2>
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-600 mb-1">Festgestellte Mängel / Empfohlene Reparaturen / Getauschte Teile</label>
+                <textarea class="w-full p-3 border rounded-md focus:ring-2 focus:ring-orange-500 outline-none h-32" placeholder="Detailbeschreibung..."></textarea>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-12 sm:gap-8 mt-12 print:mt-8">
+                <div>
+                    <div class="border-b-2 border-gray-400 h-10 mb-2"></div>
+                    <p class="text-sm text-gray-500 text-center">Datum, Unterschrift Servicetechniker</p>
+                </div>
+                <div>
+                    <div class="border-b-2 border-gray-400 h-10 mb-2"></div>
+                    <p class="text-sm text-gray-500 text-center">Datum, Unterschrift Kunde (Abnahme)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aktionen -->
+        <div class="p-4 sm:p-6 bg-gray-100 flex justify-center sm:justify-end gap-4 no-print border-t border-gray-200 pb-8 sm:pb-6">
+            <button onclick="window.print()" class="w-full sm:w-auto px-6 py-4 sm:py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 font-bold sm:font-medium text-lg sm:text-base transition-colors shadow-lg active:scale-95 flex items-center justify-center">
+                <i class="fa-solid fa-file-pdf mr-2"></i> Bericht speichern / Drucken
+            </button>
+        </div>
+
+    </div>
+
+    <!-- JavaScript für Logik und Daten -->
+    <script>
+        // Setze heutiges Datum
+        document.getElementById('currentDate').valueAsDate = new Date();
+
+        // Checkbox Styling Logik
+        document.querySelectorAll('.module-checkbox').forEach(cb => {
+            cb.addEventListener('change', function() {
+                const label = this.closest('.module-label');
+                const indicator = label.querySelector('.check-indicator i');
+                if(this.checked) {
+                    label.classList.add('border-orange-500', 'bg-orange-50');
+                    label.classList.remove('border-gray-200');
+                    indicator.classList.remove('hidden');
+                } else {
+                    label.classList.remove('border-orange-500', 'bg-orange-50');
+                    label.classList.add('border-gray-200');
+                    indicator.classList.add('hidden');
+                }
+            });
+        });
+
+        // Datenstruktur für die Checklisten
+        const checklistData = {
+            general: {
+                title: "Allgemein & Mechanik",
+                icon: "fa-cogs",
+                items: [
+                    "Allgemein: Gesamtzustand und Sauberkeit der Anlage geprüft",
+                    "Allgemein: Maschinenausrichtung und Befestigung am Boden kontrolliert",
+                    "Steuerung: Fehlerspeicher der SPS ausgelesen, bewertet und dokumentiert",
+                    "Elektrik: Schaltschrank-Filtermatten geprüft/getauscht und Lüfterfunktion getestet",
+                    "Elektrik: Sensorik (Näherungsschalter, Lichttaster) auf festen Sitz und Verschmutzung geprüft",
+                    "Mechanik: Sichtprüfung auf offensichtliche Beschädigungen an Gehäusen, Abdeckungen und Kabeln",
+                    "Mechanik: Kritische Verschraubungen stichprobenartig auf korrektes Drehmoment geprüft",
+                    "Antriebe: Motoren und Getriebe auf Laufgeräusche, Vibrationen und Wärmeentwicklung geprüft",
+                    "Antriebe: Antriebsriemen und Ketten auf Spannung und Verschleiß kontrolliert",
+                    "Führungen: Linearachsen und Gleitlager gereinigt und auf Verschleiß/Spiel geprüft",
+                    "Schmierung: Manuelle Schmierstellen gemäß Schmierplan versorgt (Zentralschmierung Füllstand geprüft)",
+                    "Pneumatik/Hydraulik: Gesamtsystem auf Leckagen und Druckabfall geprüft",
+                    "Pneumatik: Wartungseinheit gereinigt, Kondensat abgelassen und Soll-Druck kontrolliert",
+                    "Pneumatik: Schläuche und Verbindungen auf Knicke oder Scheuerstellen untersucht",
+                    "Sicherheit: Not-Halt-Kette (Taster, Reißleinen) vollständig auf Funktion geprüft",
+                    "Sicherheit: Schutztüren, Zuhaltungen und Sicherheitsendschalter getestet",
+                    "Sicherheit: Lichtvorhänge und Laserscanner (Unterbrechung löst sicheren Stopp aus) validiert"
+                ]
+            },
+            robotik: {
+                title: "Zusatzmodul: Robotik",
+                icon: "fa-robot",
+                items: [
+                    "TCP (Tool Center Point) und Kalibrierung der Werkzeuge geprüft",
+                    "Getriebe der Achsen auf Spiel und Spannung geprüft",
+                    "Schleppkabel und Schlauchpaket auf Scheuerstellen/Kabelbruch untersucht",
+                    "Bremsentest der Roboterachsen erfolgreich durchgeführt",
+                    "Sicherheitsbereiche (Schutzräume, DCS/SafeMove) auf Funktion getestet",
+                    "Greifersystem: Dichtigkeit, Sensorik und Haltekraft geprüft",
+                    "Backup der Robotersteuerung (Programme, Parameter) erstellt"
+                ]
+            },
+            vision: {
+                title: "Zusatzmodul: Vision-Systeme",
+                icon: "fa-camera",
+                items: [
+                    "Kamera-Linsen und Schutzgläser fachgerecht gereinigt",
+                    "Beleuchtungseinheiten auf Ausfall einzelner LEDs/Segmente geprüft",
+                    "Fokus und Bildschärfe der Kameras anhand von Referenzteilen kalibriert",
+                    "System auf störende Fremdlichteinflüsse (z.B. durch Fenster/Hallenlicht) geprüft",
+                    "Kommunikation zur SPS (Trigger-Signale, Ergebnisübermittlung) getestet",
+                    "Backup der aktuellen Vision-Jobs und Kalibrierungsdaten erstellt"
+                ]
+            },
+            foerder: {
+                title: "Zusatzmodul: Fördertechnik",
+                icon: "fa-conveyor-belt",
+                items: [
+                    "Fördergurte/-bänder auf Risse, Abnutzung und korrekten Spurlauf geprüft",
+                    "Antriebs- und Umlenkrollen auf Leichtgängigkeit und Lagergeräusche getestet",
+                    "Übergangsstellen (Spaltmaße, Störkanten) auf blockierungsfreien Lauf kontrolliert",
+                    "Stromaufnahme der Förderantriebe gemessen (Überlast-Prävention)",
+                    "Lichtschranken, Reflektoren und Stausensoren entlang der Strecke gereinigt",
+                    "Riemenspannung der Antriebsstationen geprüft und ggf. nachgestellt"
+                ]
+            }
+        };
+
+        // Render Funktion für eine Kategorie (Mobile optimiert)
+        function renderSection(categoryId, data) {
+            let html = `
+            <div id="section-${categoryId}" class="mb-8 sm:mb-10 print-break-inside-avoid section-container">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2 flex items-center print:mb-2">
+                    <i class="fa-solid ${data.icon} text-orange-500 w-8 print:text-black"></i> ${data.title}
+                </h3>
+                <div class="space-y-3 sm:space-y-4 print:space-y-1">
+            `;
+
+            data.items.forEach((item, index) => {
+                const itemId = `${categoryId}-item-${index}`;
+                html += `
+                <div class="bg-white border border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm print:shadow-none print:border-b print:rounded-none print:p-1 print:border-t-0 print:border-x-0 print:bg-transparent">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+                        <div class="lg:w-1/2">
+                            <p class="font-medium text-gray-700 text-sm sm:text-base">${item}</p>
+                        </div>
+                        <div class="w-full lg:w-1/2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 justify-end">
+                            
+                            <!-- Status Buttons (Volle Breite auf Mobile) -->
+                            <div class="flex w-full sm:w-auto bg-gray-100 rounded-md p-1 border border-gray-200 shrink-0">
+                                <label class="cursor-pointer relative flex-1 sm:flex-none">
+                                    <input type="radio" name="status-${itemId}" value="ok" class="sr-only status-radio" required>
+                                    <span class="block w-full text-center px-2 py-2.5 sm:py-1.5 sm:px-4 text-sm rounded transition-colors bg-green-100 text-green-800 border border-transparent hover:bg-green-200 font-medium select-none">OK</span>
+                                </label>
+                                <label class="cursor-pointer relative flex-1 sm:flex-none">
+                                    <input type="radio" name="status-${itemId}" value="mangel" class="sr-only status-radio">
+                                    <span class="block w-full text-center px-2 py-2.5 sm:py-1.5 sm:px-4 text-sm rounded transition-colors bg-red-100 text-red-800 border border-transparent hover:bg-red-200 font-medium select-none">Mangel</span>
+                                </label>
+                                <label class="cursor-pointer relative flex-1 sm:flex-none">
+                                    <input type="radio" name="status-${itemId}" value="na" class="sr-only status-radio">
+                                    <span class="block w-full text-center px-2 py-2.5 sm:py-1.5 sm:px-4 text-sm rounded transition-colors bg-gray-200 text-gray-600 border border-transparent hover:bg-gray-300 font-medium select-none">N/A</span>
+                                </label>
+                            </div>
+                            
+                            <!-- Bemerkung Feld -->
+                            <input type="text" placeholder="Bemerkung / Wert..." class="w-full sm:w-48 text-base sm:text-sm p-3 sm:p-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 outline-none print:border-0 print:border-b print:rounded-none bg-slate-50 sm:bg-white print:bg-transparent">
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            return html;
+        }
+
+        // Initiale Render-Logik
+        const container = document.getElementById('checklist-container');
+        container.innerHTML = renderSection('general', checklistData.general);
+
+        function toggleModule(moduleName) {
+            const isChecked = document.getElementById(`mod-${moduleName}`).checked;
+            const existingSection = document.getElementById(`section-${moduleName}`);
+            
+            if (isChecked && !existingSection) {
+                container.insertAdjacentHTML('beforeend', renderSection(moduleName, checklistData[moduleName]));
+            } else if (!isChecked && existingSection) {
+                existingSection.remove();
+            }
+        }
+
+        // --- Mobile-Optimierte Logik für Arbeitszeiten-Blöcke ---
+        function addTimeBlock() {
+            const container = document.getElementById('time-blocks-body');
+            const block = document.createElement('div');
+            
+            // Container Styling
+            block.className = 'group flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-3 bg-white border border-gray-200 md:border-t-0 md:border-x-0 md:border-b p-4 md:p-2 rounded-xl md:rounded-none shadow-sm md:shadow-none print:border-b print:border-t-0 print:border-x-0 print:p-1 print:shadow-none print:gap-2 relative';
+            
+            const today = new Date().toISOString().split('T')[0];
+
+            block.innerHTML = `
+                <!-- Handy: Löschen Button oben rechts platziert -->
+                <button type="button" onclick="this.closest('.group').remove()" class="md:hidden absolute top-2 right-2 text-gray-400 hover:text-red-600 p-2 bg-gray-50 rounded-full h-8 w-8 flex items-center justify-center no-print">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+
+                <div class="md:col-span-2">
+                    <label class="md:hidden text-xs text-gray-500 font-medium mb-1 block">Datum</label>
+                    <input type="date" class="w-full p-2.5 md:p-1.5 border md:border-transparent border-gray-300 bg-slate-50 md:bg-transparent rounded md:rounded-sm focus:ring-2 focus:ring-orange-500 md:focus:border-orange-500 outline-none print:p-0 print:border-none" value="${today}">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="md:hidden text-xs text-gray-500 font-medium mb-1 block">Art der Zeit</label>
+                    <select class="w-full p-2.5 md:p-1.5 border md:border-transparent border-gray-300 bg-slate-50 md:bg-transparent rounded md:rounded-sm focus:ring-2 focus:ring-orange-500 outline-none print:p-0 print:border-none print:appearance-none">
+                        <option value="Arbeitszeit vor Ort">Arbeitszeit vor Ort</option>
+                        <option value="Fahrtzeit Anreise">Fahrtzeit Anreise</option>
+                        <option value="Fahrtzeit Abreise">Fahrtzeit Abreise</option>
+                        <option value="Wartezeit">Wartezeit</option>
+                        <option value="Remote / Vorbereitung">Remote / Vorbereitung</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="md:hidden text-xs text-gray-500 font-medium mb-1 block">Dauer (Std.)</label>
+                    <input type="number" step="0.25" min="0" class="w-full p-2.5 md:p-1.5 border md:border-transparent border-gray-300 bg-slate-50 md:bg-transparent rounded md:rounded-sm focus:ring-2 focus:ring-orange-500 outline-none print:p-0 print:border-none" placeholder="0.0">
+                </div>
+                <div class="md:col-span-4">
+                    <label class="md:hidden text-xs text-gray-500 font-medium mb-1 block">Beschreibung</label>
+                    <input type="text" class="w-full p-2.5 md:p-1.5 border md:border-transparent border-gray-300 bg-slate-50 md:bg-transparent rounded md:rounded-sm focus:ring-2 focus:ring-orange-500 outline-none print:p-0 print:border-none" placeholder="Tätigkeit eintragen...">
+                </div>
+                
+                <!-- Desktop: Löschen Button klassisch in der Zeile -->
+                <div class="hidden md:flex md:col-span-1 justify-center items-center no-print">
+                    <button type="button" onclick="this.closest('.group').remove()" class="text-gray-400 hover:text-red-600 p-2 rounded transition opacity-50 group-hover:opacity-100 focus:outline-none" title="Block löschen">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(block);
+        }
+
+        // Initial einen leeren Block hinzufügen
+        addTimeBlock();
+    </script>
+</body>
+</html>
